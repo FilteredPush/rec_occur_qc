@@ -33,7 +33,8 @@ public class AnnotationSystem {
 
 	/**
 	 * Is a value of bdqval:annotationSystem an annotation system that can be queried: an http(s) IRI?
-	 * The default, "W3C Web Annotation", names the data model, not a system that can be queried.
+	 * "W3C Web Annotation" (the default before 2026-12-12; now AnnoSys, see AnnoSys) names the data
+	 * model, not a system that can be queried.
 	 *
 	 * @param annotationSystem the value of bdqval:annotationSystem
 	 * @return true if it is an http or https IRI

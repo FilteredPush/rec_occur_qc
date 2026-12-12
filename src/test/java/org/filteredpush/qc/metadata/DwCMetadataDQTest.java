@@ -1911,8 +1911,9 @@ public class DwCMetadataDQTest {
 
 	@Test
 	public void testIssueAnnotationNotempty() throws Exception {
-		// No annotation system to query: the default (a data model) or a value that is not an http(s) IRI.
-		DQResponse<IssueValue> result = DwCMetadataDQ.issueAnnotationNotempty("https://example.org/bdq/test/occurrence/1", null, null);
+		// No annotation system to query: W3C Web Annotation (a data model, the default before 2026-12-12)
+		// or a value that is not an http(s) IRI.
+		DQResponse<IssueValue> result = DwCMetadataDQ.issueAnnotationNotempty("https://example.org/bdq/test/occurrence/1", "W3C Web Annotation", null);
 		assertEquals(ResultState.EXTERNAL_PREREQUISITES_NOT_MET, result.getResultState());
 		assertNull(result.getValue());
 		assertTrue(result.getComment().contains("W3C Web Annotation"));
@@ -1943,9 +1944,10 @@ public class DwCMetadataDQTest {
 			assertEquals(IssueValue.NOT_ISSUE, result.getValue());
 			result = DwCMetadataDQ.issueAnnotationNotempty("https://example.org/bdq/test/occurrence/10", system, null);
 			assertEquals(IssueValue.NOT_ISSUE, result.getValue());
+			// An empty target: INTERNAL_PREREQUISITES_NOT_MET (2026-12-12).
 			result = DwCMetadataDQ.issueAnnotationNotempty("  ", system, null);
-			assertEquals(ResultState.RUN_HAS_RESULT, result.getResultState());
-			assertEquals(IssueValue.NOT_ISSUE, result.getValue());
+			assertEquals(ResultState.INTERNAL_PREREQUISITES_NOT_MET, result.getResultState());
+			assertNull(result.getValue());
 			// An annotation system that cannot be read.
 			result = DwCMetadataDQ.issueAnnotationNotempty("https://example.org/bdq/test/occurrence/1",
 					"http://127.0.0.1:" + server.getAddress().getPort() + "/missing", null);
@@ -2000,8 +2002,10 @@ public class DwCMetadataDQTest {
 
 	@Test
 	public void testIssueAnnotationNotemptyAnnoSys() {
-		// Live: GBIF and AnnoSys (BGBM). Skipped if either cannot be reached.
-		String annosys = "AnnoSys";
+		// Live: GBIF and AnnoSys (BGBM). Skipped if either cannot be reached.  AnnoSys is the default
+		// bdqval:annotationSystem (2026-12-12), so the cases from the Test validation data (dataID in
+		// parentheses) are run with the default.
+		String annosys = null;
 		DQResponse<IssueValue> result = DwCMetadataDQ.issueAnnotationNotempty("https://herbarium.bgbm.org/object/BW20363010", annosys, null);
 		org.junit.Assume.assumeTrue("GBIF or AnnoSys not reachable: " + result.getComment(),
 				result.getResultState() != ResultState.EXTERNAL_PREREQUISITES_NOT_MET);
@@ -2021,15 +2025,18 @@ public class DwCMetadataDQTest {
 		result = DwCMetadataDQ.issueAnnotationNotempty("https://example.org/bdq/test/occurrence/no-such-record", annosys, null);
 		assertEquals(ResultState.RUN_HAS_RESULT, result.getResultState());
 		assertEquals(IssueValue.NOT_ISSUE, result.getValue());
-		// The cases below follow the validation data proposed on tdwg/bdq#29 (dataID in parentheses).
-		// An empty target (73) and a target of spaces (74): NOT_ISSUE as the current Test defines; the
-		// proposal adds INTERNAL_PREREQUISITES_NOT_MET for them.
+		// An empty target (73) and a target of spaces (74): INTERNAL_PREREQUISITES_NOT_MET.
 		result = DwCMetadataDQ.issueAnnotationNotempty("", annosys, null);
-		assertEquals(ResultState.RUN_HAS_RESULT, result.getResultState());
-		assertEquals(IssueValue.NOT_ISSUE, result.getValue());
+		assertEquals(ResultState.INTERNAL_PREREQUISITES_NOT_MET, result.getResultState());
+		assertNull(result.getValue());
 		result = DwCMetadataDQ.issueAnnotationNotempty("  ", annosys, null);
-		assertEquals(ResultState.RUN_HAS_RESULT, result.getResultState());
-		assertEquals(IssueValue.NOT_ISSUE, result.getValue());
+		assertEquals(ResultState.INTERNAL_PREREQUISITES_NOT_MET, result.getResultState());
+		assertNull(result.getValue());
+		// AnnoSys given explicitly, by name or base IRI, as the default.
+		result = DwCMetadataDQ.issueAnnotationNotempty("https://herbarium.bgbm.org/object/BW20363010", "AnnoSys", null);
+		assertEquals(IssueValue.POTENTIAL_ISSUE, result.getValue());
+		result = DwCMetadataDQ.issueAnnotationNotempty("https://herbarium.bgbm.org/object/BW20363010", "https://annosys.bgbm.fu-berlin.de/AnnoSys", null);
+		assertEquals(IssueValue.POTENTIAL_ISSUE, result.getValue());
 		// A string serialization of null (76) is not empty, and no GBIF occurrence has it as dwc:occurrenceID.
 		result = DwCMetadataDQ.issueAnnotationNotempty("null", annosys, null);
 		assertEquals(ResultState.RUN_HAS_RESULT, result.getResultState());
