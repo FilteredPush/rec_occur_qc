@@ -1942,6 +1942,36 @@ public class DwCMetadataDQ {
     }
 
     /**
+     * Find the unique term in the pathway vocabulary that matches a value when case, spaces, hyphens,
+     * and underscores are ignored, comparing with the vocabulary's terms and their labels.
+     * 
+     * @param pathway the value to match
+     * @return the matching term, or null if there is no match or more than one term matches
+     */
+    protected static String uniquePathwayIgnoringSeparators(String pathway) { 
+    	String key = normalizeSeparators(pathway);
+    	if (key.isEmpty()) { 
+    		return null;
+    	}
+    	java.util.Set<String> matches = new java.util.HashSet<String>();
+    	for (String term : MetadataSingleton.getInstance().getPathwayTerms().keySet()) { 
+    		if (normalizeSeparators(term).equals(key)) { 
+    			matches.add(term);
+    		}
+    	}
+    	for (Map.Entry<String,String> entry : MetadataSingleton.getInstance().getPathwayValues().entrySet()) { 
+    		if (normalizeSeparators(entry.getKey()).equals(key)) { 
+    			matches.add(entry.getValue());
+    		}
+    	}
+    	return matches.size()==1 ? matches.iterator().next() : null;
+    }
+
+    private static String normalizeSeparators(String value) { 
+    	return value==null ? "" : value.trim().toLowerCase().replaceAll("[\\s_-]+", "");
+    }
+
+    /**
     * Propose an amendment to the value of dwc:pathway using the bdqval:sourceAuthority.
     *
     * Provides: 278 AMENDMENT_PATHWAY_STANDARDIZED
@@ -1996,6 +2026,14 @@ public class DwCMetadataDQ {
         			} else {
         				if (MetadataSingleton.getInstance().getPathwayValues().containsKey(pathway.trim().toLowerCase())) { 
         					String match = MetadataSingleton.getInstance().getPathwayValues().get(pathway.trim().toLowerCase());
+        					result.setResultState(ResultState.AMENDED);	
+        					Map<String, String> values = new HashMap<>();
+        					values.put("dwc:pathway", match) ;
+        					result.setValue(new AmendmentValue(values));
+        				} else if (uniquePathwayIgnoringSeparators(pathway)!=null) { 
+        					// e.g. "transport stowaway" for transportStowaway (label Transport-stowaway)
+        					String match = uniquePathwayIgnoringSeparators(pathway);
+        					result.addComment("Provided value of dwc:pathway [" + pathway + "] matches " + match + " in the sourceAuthority, ignoring case, spaces, hyphens, and underscores");
         					result.setResultState(ResultState.AMENDED);	
         					Map<String, String> values = new HashMap<>();
         					values.put("dwc:pathway", match) ;

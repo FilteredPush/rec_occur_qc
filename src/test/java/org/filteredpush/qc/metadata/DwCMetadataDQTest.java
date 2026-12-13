@@ -1460,6 +1460,16 @@ public class DwCMetadataDQTest {
 				assertNotNull(result.getComment());
 			}
 		}
+
+		// case, spaces, hyphens and underscores are ignored (BDQ validation data dataID 1347)
+		result = DwCMetadataDQ.amendmentPathwayStandardized("transport stowaway", null);
+		assertEquals(result.getComment(), ResultState.AMENDED.getLabel(), result.getResultState().getLabel());
+		assertEquals("transportStowaway", result.getValue().getObject().get("dwc:pathway"));
+		result = DwCMetadataDQ.amendmentPathwayStandardized("Hull_fouling", null);
+		assertEquals(result.getComment(), ResultState.AMENDED.getLabel(), result.getResultState().getLabel());
+		assertEquals("hullFouling", result.getValue().getObject().get("dwc:pathway"));
+		result = DwCMetadataDQ.amendmentPathwayStandardized("escapeee", null);
+		assertEquals(result.getComment(), ResultState.NOT_AMENDED.getLabel(), result.getResultState().getLabel());
 	}
 
 	/**
