@@ -124,7 +124,7 @@ This library provides the classes org.filteredpush.qc.metadata.DwCMetadataDQ and
 
 DwCMetadataDQ provides a set of static methods for working with various Darwin Core metadata terms returning objects that implement the API provided by ffdq-api for reporting data quality assertions in terms of the Fit4U Framework. 
 
-As of 2024-07-28, the current set of Other test specifications in the core (along with most Supplementary) test suite by the TDWG BDQIG TG2 tests and assertions task group have implementations in DwCMetadataDQ.  Methods for tests that can be parameterized can be invoked from methods in DwCMetadataDQDefaults that do not take a parameter, but use the default value for any parameter as provided for in the test specifications.   Methods implementing CORE and Supplementary tests are annotated with @Provides, @Validation/Amendment/Measure, @ProvidesVersion, and @Specification annotations in the form:   
+All of the BDQ Standard Tests and Supplementary Tests listed above have implementations in DwCMetadataDQ.  Methods for tests that can be parameterized can be invoked from methods in DwCMetadataDQDefaults that do not take a parameter, but use the default value for any parameter as provided for in the test specifications.   Methods implementing CORE and Supplementary tests are annotated with @Provides, @Validation/Amendment/Measure, @ProvidesVersion, and @Specification annotations in the form:   
 
     @Validation(label="VALIDATION_ESTABLISHMENTMEANS_STANDARD", description="Does the value of dwc:establishmentMeans occur in bdqval:sourceAuthority?")
     @Provides("4eb48fdf-7299-4d63-9d08-246902e2857f")
@@ -139,7 +139,7 @@ As of 2024-07-28, the current set of Other test specifications in the core (alon
 
 For Tests in the BDQ standard, `@ProvidesVersion` is the IRI of the Test's version on its DateLastUpdated, in rs.tdwg.org's canonical form `https://rs.tdwg.org/bdqtest/terms/version/<uuid>-<date>` (served during the public review at https://bdq-public-review.rs.tdwg.org/). For Tests not in the standard (e.g. Supplementary), which have no rs.tdwg.org IRI, it is `urn:uuid:<uuid>`, with the version date in the method's javadoc.
 
-As of version 1.0.1, all of the annotations are up to date with the 2025-03-03 BDQ Standard specifications.
+As of version 1.2.1, all of the annotations are up to date with the Test specifications in the review draft of the BDQ Standard (rs.tdwg.org BDQ release 2026-12-15).
 
 DwCMetadataDQ also implements the four SingleRecord Measures whose ActedUpon information element is the set of responses of the other Tests run on the same record: MEASURE_VALIDATIONTESTS_COMPLIANT, MEASURE_VALIDATIONTESTS_NOTCOMPLIANT, and MEASURE_VALIDATIONTESTS_PREREQUISITESNOTMET (bdqval:AllValidationTestsRunOnSingleRecord), and MEASURE_AMENDMENTS_PROPOSED (bdqval:AllAmendmentTestsRunOnSingleRecord), following their 2026-11-12 specifications.  Each takes a collection of zero or more DQResponse objects and returns RUN_HAS_RESULT with the number of those responses that have the counted outcome, 0 if there are none.  Assembling that collection is the responsibility of the implementation framework that runs the tests: it must present, for each record, the responses of one run under one use case, on that single record, one for each distinct Test of the counted type (VALIDATION or AMENDMENT) that was run.
 
@@ -150,9 +150,9 @@ DwCMetadataDQ also implements the four SingleRecord Measures whose ActedUpon inf
         @ActedUpon("bdqval:AllValidationTestsRunOnSingleRecord") Collection<? extends DQResponse<?>> validationResponses
     )
 
-These tests are subject to change if there are further changes to the TDWG BDQ TG2 BDQ Standard specifications.   The current test specifications can be found [in a csv file](https://github.com/tdwg/bdq/blob/master/tg2/core/TG2_tests.csv) with rationalle management in [issues in the tdwg/bdq issue tracker](https://github.com/tdwg/bdq/labels/TIME).  The TDWG BDQ TG2 is preparing a draft standard for biodiversity data quality including these tests.  As of 2025-03-03, specifications for the the tests implemented here are expected to be stable.  
+These tests are subject to change if there are further changes to the TDWG BDQ TG2 BDQ Standard specifications.   The current Test specifications can be found in the [BDQ Quick Reference Guide](https://bdq.tdwg.org/draft/docs/terms/bdqtest/) and the [bdqtest List of Terms](https://bdq.tdwg.org/draft/docs/list/bdqtest/), with rationale management in [issues in the tdwg/bdq issue tracker](https://github.com/tdwg/bdq/labels/OTHER).  The draft BDQ Standard, including these Tests, is in review, with its public review pending.  The specifications of the Tests implemented here are expected to be stable.  
 
-These test implementations can be validated against the TDWG BDQ TG2 [test validation data] (https://github.com/tdwg/bdq/blob/master/tg2/core/TG2_test_validation_data.csv) using [bdqtestrunner](https://github.com/FilteredPush/bdqtestrunner).  As of 2025-03-03, all relevant tests pass against the test validation data, details below.
+These test implementations can be validated against the BDQ [test validation data](https://github.com/tdwg/bdq/blob/master/tg2/_review/docs/guide/implementers/TG2_test_validation_data.csv) using [bdqtestrunner](https://github.com/FilteredPush/bdqtestrunner).  As of 2026-12-14, all relevant tests pass against the test validation data, details below.
 
 The unit test below shows an example of a call on DwCMetadataDQ.amendmentLicenseStandardized() to perform an amendment of presented values of dc:license, and invocations of getResultState(), getValue(), and getComment() on the returned implementation of the DQResponse interface.
 
@@ -190,27 +190,28 @@ The unit test below shows an example of a call on DwCMetadataDQ.amendmentLicense
     
 The APIs for both the java annotations for the framework and the result objects for the framework are not expected to change.    
 
-26 of 26 implementations of the TDWG BDQ TG2 test specifications are passing against all related validation data (245 test cases) with the 2025-03-03 [test validation data](https://github.com/tdwg/bdq/tree/master/tg2/core/TG2_test_validation_data.csv) including [non-printing characters](https://github.com/tdwg/bdq/tree/master/tg2/core/TG2_test_validation_data_nonprintingchars.csv)). 
+31 of 31 implementations of BDQ Test specifications are passing against all related validation data (272 test cases) with the 2026-12-12 [test validation data](https://github.com/tdwg/bdq/blob/master/tg2/_review/docs/guide/implementers/TG2_test_validation_data.csv), including [non-printing characters](https://github.com/tdwg/bdq/blob/master/tg2/_review/docs/guide/implementers/TG2_test_validation_data_nonprintingchars.csv).
 
-	java -jar bdqtestrunner-1.0.1-SNAPSHOT-2428fbb-executable.jar -c DwCMetadataDQDefaults > output.log
+	java -jar bdqtestrunner-1.1.1-SNAPSHOT-193aea9-executable.jar -c DwCMetadataDQDefaults -o output.csv
 
-	Validation Test Data From: https://raw.githubusercontent.com/tdwg/bdq/master/tg2/core/TG2_test_validation_data.csv
-	2025-03-04T09:37:29.655184712
+	Validation Test Data From: https://raw.githubusercontent.com/tdwg/bdq/master/tg2/_review/docs/guide/implementers/TG2_test_validation_data.csv
+	2026-12-14T02:23:17.272318891
 	Validating Test Implementations In:
 	org.filteredpush.qc.metadata.DwCMetadataDQDefaults
-	Ran 26 tests against the validation data.
+	Ran 31 tests against the validation data.
 	74ef1034-e289-4596-b5b0-cde73796697d 10 P:10 F: 0 AMENDMENT_DEGREEOFESTABLISHMENT_STANDARDIZED #276
 	33c45ae1-e2db-462a-a59e-7169bb01c5d6 10 P:10 F: 0 AMENDMENT_SEX_STANDARDIZED #284
 	4833a522-12eb-4fe0-b4cf-7f7a337a6048  9 P: 9 F: 0 VALIDATION_TYPESTATUS_STANDARD #285
 	88d8598b-3318-483d-9475-a5acf9887404 10 P:10 F: 0 VALIDATION_SEX_STANDARD #283
 	acc8dff2-d8d1-483a-946d-65a02a452700  9 P: 9 F: 0 ISSUE_ESTABLISHMENTMEANS_NOTEMPTY #94
-	3136236e-04b6-49ea-8b34-a65f25e3aba1 11 P:11 F: 0 VALIDATION_LICENCE_STANDARD #38
+	3136236e-04b6-49ea-8b34-a65f25e3aba1 11 P:11 F: 0 VALIDATION_LICENSE_STANDARD #38
 	cdaabb0d-a863-49d0-bc0f-738d771acba5 11 P:11 F: 0 VALIDATION_DCTYPE_STANDARD #91
+	49a94636-a562-4e6b-803c-665c80628a3d  4 P: 4 F: 0 MEASURE_VALIDATIONTESTS_PREREQUISITESNOTMET #134
 	c486546c-e6e5-48a7-b286-eba7f5ca56c4  8 P: 8 F: 0 VALIDATION_OCCURRENCEID_NOTEMPTY #47
 	eb4a17f6-6bea-4cdd-93dd-d5a7e9d1eccf 11 P:11 F: 0 VALIDATION_OCCURRENCESTATUS_NOTEMPTY #117
-	13d5a10e-188e-40fd-a22c-dbaa87b91df2 10 P:10 F: 0 ISSUE_DATAGENERALIZATIONS_NOTNOTEMPTY #72
+	13d5a10e-188e-40fd-a22c-dbaa87b91df2 10 P:10 F: 0 ISSUE_DATAGENERALIZATIONS_NOTEMPTY #72
 	42408a00-bf71-4892-a399-4325e2bc1fb8 15 P:15 F: 0 VALIDATION_BASISOFRECORD_STANDARD #104
-	f9205977-f145-44f5-8cb9-e3e2e35ce908 10 P:10 F: 0 AMENDMENT_PATHWAY_STANDARDIZED #278
+	f9205977-f145-44f5-8cb9-e3e2e35ce908 12 P:12 F: 0 AMENDMENT_PATHWAY_STANDARDIZED #278
 	bd385eeb-44a2-464b-a503-7abe407ef904  7 P: 7 F: 0 AMENDMENT_DCTYPE_STANDARDIZED #41
 	4eb48fdf-7299-4d63-9d08-246902e2857f  9 P: 9 F: 0 VALIDATION_ESTABLISHMENTMEANS_STANDARD #268
 	07c28ace-561a-476e-a9b9-3d5ad6e35933 10 P:10 F: 0 AMENDMENT_BASISOFRECORD_STANDARDIZED #63
@@ -219,15 +220,20 @@ The APIs for both the java annotations for the framework and the result objects 
 	15d15927-7a22-43f8-88d6-298f5eb45c4c 10 P:10 F: 0 AMENDMENT_ESTABLISHMENTMEANS_STANDARDIZED #269
 	5424e933-bee7-4125-839e-d8743ea69f93  9 P: 9 F: 0 VALIDATION_PATHWAY_STANDARD #277
 	b3471c65-b53e-453b-8282-abfa27bf1805 10 P:10 F: 0 AMENDMENT_TYPESTATUS_STANDARDIZED #286
+	453844ae-9df4-439f-8e24-c52498eca84a  4 P: 4 F: 0 MEASURE_VALIDATIONTESTS_NOTCOMPLIANT #31
 	7af25f1e-a4e2-4ff4-b161-d1f25a5c3e47 10 P:10 F: 0 VALIDATION_OCCURRENCESTATUS_STANDARD #116
-	15f78619-811a-4c6f-997a-a4c7888ad849  8 P: 8 F: 0 VALIDATION_LICENCE_NOTEMPTY #99
-	96667a0a-ae59-446a-bbb0-b7f2b0ca6cf5  6 P: 6 F: 0 AMENDMENT_OCCURRENCESTATUS_ASSUMEDDEFAULT #75
+	fecaa8a3-bbd8-4c5a-a424-13c37c4bb7b1  8 P: 8 F: 0 ISSUE_ANNOTATION_NOTEMPTY #29
+	15f78619-811a-4c6f-997a-a4c7888ad849  8 P: 8 F: 0 VALIDATION_LICENSE_NOTEMPTY #99
+	96667a0a-ae59-446a-bbb0-b7f2b0ca6cf5  7 P: 7 F: 0 AMENDMENT_OCCURRENCESTATUS_ASSUMEDDEFAULT #75
 	f8f3a093-042c-47a3-971a-a482aaaf3b75  7 P: 7 F: 0 AMENDMENT_OCCURRENCESTATUS_STANDARDIZED #115
 	060e7734-607d-4737-8b2c-bfa17788bf1a  9 P: 9 F: 0 VALIDATION_DEGREEOFESTABLISHMENT_STANDARD #275
+	03049fe5-a575-404f-b564-ae63f5a1cf8b  4 P: 4 F: 0 MEASURE_AMENDMENTS_PROPOSED #65
 	dcbe5bd2-42a0-4aab-bb4d-8f148c6490f8  7 P: 7 F: 0 AMENDMENT_LICENSE_STANDARDIZED #133
-	Test cases: 245
-	Total cases with no implementation: 1059
-	Total dataID validation rows: 1305
+	45fb49eb-4a1b-4b49-876f-15d5034dfc73  4 P: 4 F: 0 MEASURE_VALIDATIONTESTS_COMPLIANT #135
+	Test cases: 272
+	Passed: 272  Failed: 0
+	Total cases with no implementation: 1078
+	Total dataID validation rows: 1351
 	Header Lines Skipped: 1
 
 # Developer deployment: 
