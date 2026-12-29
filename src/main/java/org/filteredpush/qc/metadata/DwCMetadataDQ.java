@@ -1268,6 +1268,7 @@ public class DwCMetadataDQ {
         	try { 
         		MetadataSourceAuthority sourceAuthorityObject = new MetadataSourceAuthority(sourceAuthority);
         		if (sourceAuthorityObject.getAuthority().equals(EnumMetadataSourceAuthority.INVALID)) { 
+        			result.addComment("Unsupported bdqval:sourceAuthority [" + sourceAuthority + "].");
         			result.setResultState(ResultState.EXTERNAL_PREREQUISITES_NOT_MET);	
         		}
         		String pattern = "";

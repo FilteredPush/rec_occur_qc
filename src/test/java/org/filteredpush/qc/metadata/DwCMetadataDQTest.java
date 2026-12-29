@@ -1828,7 +1828,7 @@ public class DwCMetadataDQTest {
 		logger.debug(result.getComment());
 		assertEquals(ResultState.EXTERNAL_PREREQUISITES_NOT_MET.getLabel(), result.getResultState().getLabel());
 		assertNull(result.getValue());
-		assertNotNull(result.getComment());
+		assertFalse(result.getComment().trim().isEmpty());
 
 		license = "http://creativecommons.org/publicdomain/zero/1.0/legalcode";
 		result = DwCMetadataDQ.amendmentLicenseStandardized(license, null);
